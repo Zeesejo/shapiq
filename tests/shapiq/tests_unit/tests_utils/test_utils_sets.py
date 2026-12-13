@@ -170,6 +170,24 @@ def test_transform_coalitions_to_array(coalitions, n_player, expected):
 
 
 @pytest.mark.parametrize(
+    ("coalitions", "n_players", "expected"),
+    [
+        ([(), (0, 2), ()], None, np.array([[0, 0, 0], [1, 0, 1], [0, 0, 0]])),
+        ([(), ()], None, np.zeros((2, 0), dtype=bool)),
+        ([], None, np.zeros((0, 0), dtype=bool)),
+        ([()], 3, np.zeros((1, 3), dtype=bool)),
+        ([], 3, np.zeros((0, 3), dtype=bool)),
+        ([(1,), (0, 2)], None, np.array([[0, 1, 0], [1, 0, 1]])),
+    ],
+)
+def test_transform_coalitions_to_array_empty(coalitions, n_players, expected):
+    """Empty coalitions preserve their rows and do not prevent player inference."""
+    result = transform_coalitions_to_array(coalitions, n_players)
+    assert result.dtype == bool
+    np.testing.assert_array_equal(result, expected)
+
+
+@pytest.mark.parametrize(
     ("coalitions", "expected"),
     [
         (

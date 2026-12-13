@@ -306,6 +306,7 @@ def transform_coalitions_to_array(
         coalitions: Collection of coalitions.
         n_players: Number of players. Defaults to None (determined from the coalitions). If
             provided, n_players must be greater than the maximum player index in the coalitions.
+            If no player indices are present and n_players is None, zero players are inferred.
 
     Returns:
         Binary array of coalitions.
@@ -325,7 +326,7 @@ def transform_coalitions_to_array(
     """
     n_coalitions = len(coalitions)
     if n_players is None:
-        n_players = max(max(coalition) for coalition in coalitions) + 1
+        n_players = max((player for coalition in coalitions for player in coalition), default=-1) + 1
 
     coalition_array = np.zeros((n_coalitions, n_players), dtype=bool)
     for i, coalition in enumerate(coalitions):
